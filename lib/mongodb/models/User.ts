@@ -2,9 +2,11 @@ import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IUser extends Document {
   email: string;
-  password: string;
+  password?: string;
   fullName: string;
-  phone: string; // Added Phone
+  phone?: string; // Added Phone
+  googleId?: string;
+  authProvider?: 'local' | 'google';
   avatarUrl?: string;
   role: 'user' | 'admin';
   createdAt: Date;
@@ -34,15 +36,24 @@ const UserSchema = new Schema<IUser>(
     // Added Phone Field
     phone: {
       type: String,
-      required: [true, 'Phone number is required'],
       unique: true,
+      sparse: true,
       trim: true,
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters'],
-      select: false, 
+      select: false,
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+    authProvider: {
+      type: String,
+      enum: ['local', 'google'],
+      default: 'local',
     },
     fullName: {
       type: String,

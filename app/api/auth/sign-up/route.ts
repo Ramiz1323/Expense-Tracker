@@ -1,6 +1,5 @@
 import { connectDB } from '@/lib/mongodb/db';
 import { User } from '@/lib/mongodb/models/User';
-import { Otp } from '@/lib/mongodb/models/Otp'; 
 import { hashPassword } from '@/lib/auth/password';
 import { generateToken } from '@/lib/auth/jwt';
 import { setAuthToken } from '@/lib/auth/session';
@@ -10,12 +9,12 @@ export async function POST(request: NextRequest) {
   try {
     await connectDB();
 
-    const { email, password, fullName, phone, otp } = await request.json();
+    const { email, password, fullName, phone } = await request.json();
 
     // 1. Validate Required Fields
-    if (!email || !password || !fullName || !phone || !otp) {
+    if (!email || !password || !fullName || !phone) {
       return NextResponse.json(
-        { error: 'All fields (including confirmation code) are required' },
+        { error: 'All fields are required' },
         { status: 400 }
       );
     }
@@ -29,21 +28,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Verify Email Code (OTP)
-    const validOtp = await Otp.findOne({ 
-      email: email.toLowerCase().trim(), 
-      code: otp 
-    });
-    
-    if (!validOtp) {
-      return NextResponse.json(
-        { error: 'Invalid or expired confirmation code' },
-        { status: 400 }
-      );
-    }
-    
-
-    // 4. Check for existing user (Email or Phone)
+    // 3. Check for existing user (Email or Phone)
     const existingUser = await User.findOne({ 
       $or: [{ email: email.toLowerCase().trim() }, { phone }] 
     });
@@ -66,10 +51,7 @@ export async function POST(request: NextRequest) {
       role: 'user',
     });
 
-    // 6. Cleanup used code
-    await Otp.deleteOne({ _id: validOtp._id });
-
-    // 7. Generate Session Token and Login
+    // 5. Generate Session Token and Login
     const token = generateToken(user._id.toString(), user.email, user.role, user.fullName);
     await setAuthToken(token);
 

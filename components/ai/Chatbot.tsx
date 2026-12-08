@@ -17,6 +17,7 @@ interface Message {
 }
 
 export function Chatbot() {
+  const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -35,6 +36,10 @@ export function Chatbot() {
   const [mode, setmode] = useState<"chat" | "voice">("chat");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -251,6 +256,8 @@ export function Chatbot() {
       handleSend();
     }
   };
+
+  if (!mounted) return null;
 
   return (
     <>

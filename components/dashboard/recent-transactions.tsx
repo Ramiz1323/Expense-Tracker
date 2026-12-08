@@ -55,22 +55,22 @@ export function RecentTransactions({ userId }: { userId: string }) {
         ) : (
           <div className="space-y-4">
             {transactions.map((transaction) => (
-              <div key={transaction._id} className="flex items-center justify-between border-b pb-4 last:border-0">
-                <div className="flex items-center gap-4">
-                  <div className={`p-2 rounded-lg ${transaction.type === "income" ? "bg-green-100" : "bg-red-100"}`}>
+              <div key={transaction._id} className="flex items-center justify-between gap-3 border-b pb-4 last:border-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={`p-2 rounded-lg shrink-0 ${transaction.type === "income" ? "bg-green-100" : "bg-red-100"}`}>
                     {transaction.type === "income" ? (
                       <TrendingUp className="w-4 h-4 text-green-600" />
                     ) : (
                       <TrendingDown className="w-4 h-4 text-red-600" />
                     )}
                   </div>
-                  <div>
-                    <p className="font-medium">{transaction.description || transaction.category}</p>
-                    <p className="text-sm text-slate-500">{transaction.category}</p>
+                  <div className="min-w-0">
+                    <p className="font-medium truncate">{transaction.description || transaction.category}</p>
+                    <p className="text-sm text-slate-500 truncate">{transaction.category}</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className={`font-semibold ${transaction.type === "income" ? "text-green-600" : "text-red-600"}`}>
+                <div className="text-right shrink-0">
+                  <p className={`font-semibold text-sm sm:text-base ${transaction.type === "income" ? "text-green-600" : "text-red-600"}`}>
                     {transaction.type === "income" ? "+" : "-"} ₹{Math.abs(transaction.amount).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </p>
                   <p className="text-xs text-slate-500">{new Date(transaction.date).toLocaleDateString()}</p>

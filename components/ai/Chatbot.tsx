@@ -262,18 +262,18 @@ export function Chatbot() {
   return (
     <>
       {/* Floating Chat Button */}
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-50">
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger asChild>
             <Button
               size="icon"
-              className="h-14 w-14 rounded-full shadow-lg bg-blue-600 hover:bg-blue-700 text-white hover:scale-110 transition-transform"
+              className="h-12 w-12 sm:h-14 sm:w-14 rounded-full shadow-lg bg-blue-600 hover:bg-blue-700 text-white hover:scale-110 transition-transform"
               aria-label="Open chatbot"
             >
-              <MessageCircle className="h-6 w-6" />
+              <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-full sm:w-[400px] p-0 flex flex-col">
+          <SheetContent side="right" className="w-full sm:w-[400px] h-dvh p-0 flex flex-col">
             <SheetHeader className="p-4 border-b border-slate-200 dark:border-slate-800">
               <SheetTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-2">

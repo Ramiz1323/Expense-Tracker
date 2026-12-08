@@ -20,9 +20,9 @@ export default async function DashboardLayout({
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-950 flex-col lg:flex-row">
+    <div className="flex min-h-dvh lg:h-dvh lg:overflow-hidden bg-slate-50 dark:bg-slate-950 flex-col lg:flex-row">
       <DashboardNav />
-      <main className="flex-1 overflow-y-auto">
+      <main className="flex-1 min-w-0 overflow-y-auto overflow-x-hidden pb-20 lg:pb-0">
         {children}
       </main>
       <Toaster />

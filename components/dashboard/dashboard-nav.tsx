@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { LogOut, LayoutDashboard, Wallet, Settings, Users, Menu, X, Banknote, CreditCard, Crown, Lock } from 'lucide-react';
+import { LogOut, LayoutDashboard, Wallet, Settings, Users, Banknote, CreditCard, Crown, Lock, MoreHorizontal } from 'lucide-react';
 import { useState, useEffect } from "react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useRouter } from 'next/navigation';
@@ -19,7 +19,7 @@ export function DashboardNav() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showProBanner, setShowProBanner] = useState(true);
   const [userEmail, setUserEmail] = useState("");
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false);
 
   const pageBg: Record<string, string> = {
     "/dashboard": "bg-gradient-to-r from-indigo-600 to-purple-600 text-white",
@@ -78,8 +78,24 @@ export function DashboardNav() {
     ...(isAdmin ? [{ href: "/admin", label: "Admin Panel", icon: Users }] : []),
   ];
 
+  const mobilePrimaryItems = [
+    { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+    { href: "/dashboard/transaction", label: "Spend", icon: Wallet },
+    { href: "/dashboard/vault", label: "Vault", icon: Lock },
+    { href: "/dashboard/groups", label: "Splits", icon: Users },
+  ];
+
+  const mobileMoreItems = [
+    { href: "/dashboard/investment", label: "Investments", icon: Banknote },
+    { href: "/dashboard/subscriptions", label: "Subscriptions", icon: CreditCard },
+    { href: "/dashboard/settings", label: "Settings", icon: Settings },
+    ...(isAdmin ? [{ href: "/admin", label: "Admin Panel", icon: Users }] : []),
+  ];
+
+  const isMoreActive = mobileMoreItems.some((item) => pathname === item.href);
+
   const NavContent = ({ showProBanner }: { showProBanner: boolean }) => (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full overflow-y-auto">
       {/* Header */}
       <div className="p-6 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between">
@@ -118,7 +134,7 @@ export function DashboardNav() {
           const Icon = item.icon;
           const isActive = pathname === item.href;
           return (
-            <Link key={item.href} href={item.href} onClick={() => setIsMobileOpen(false)}>
+            <Link key={item.href} href={item.href}>
               <Button
                 variant={isActive ? "default" : "ghost"}
                 className="w-full justify-start"
@@ -135,10 +151,7 @@ export function DashboardNav() {
       <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-2">
         <p className="text-xs text-slate-500 dark:text-slate-400 truncate">{userEmail}</p>
         <Button
-          onClick={() => {
-            handleLogout();
-            setIsMobileOpen(false);
-          }}
+          onClick={handleLogout}
           variant="outline"
           className="w-full justify-start"
         >
@@ -157,20 +170,20 @@ export function DashboardNav() {
         <NavContent showProBanner={showProBanner} />
       </div>
 
-      {/* Mobile Header */}
-      <div className="lg:hidden flex items-center justify-between p-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-bold text-blue-600 dark:text-blue-400">
+      {/* Mobile Top Header (No Sidebar Drawer) */}
+      <div className="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center gap-2 min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold text-blue-600 dark:text-blue-400 truncate">
             FinTrack
           </h1>
           {showProBanner ? (
             <ProDialog>
               <Button
                 size="sm"
-                className={`shadow-lg ${bgClass} ml-4`}
+                className={`shadow-lg ${bgClass} ml-1 sm:ml-3 h-8 px-2.5 text-xs sm:text-sm`}
               >
                 Go Pro
-                <Crown className="h-4 w-4 ml-2 text-yellow-500" />
+                <Crown className="h-3.5 w-3.5 ml-1.5 text-yellow-500" />
               </Button>
             </ProDialog>
           ) : (
@@ -187,32 +200,113 @@ export function DashboardNav() {
                 ring-offset-white
                 dark:ring-offset-slate-900
                 shadow-[0_0_10px_rgba(234,179,8,0.35)]
-                ml-4
+                ml-1 sm:ml-3 h-8 px-2.5 text-xs sm:text-sm
               `}
             >
               Pro Active
-              <Crown className="h-4 w-4 ml-2 text-yellow-500" />
+              <Crown className="h-3.5 w-3.5 ml-1.5 text-yellow-500" />
             </Button>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <ThemeToggle />
-          <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleLogout}
+            aria-label="Logout"
+            title="Logout"
+          >
+            <LogOut className="w-5 h-5" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pb-[env(safe-area-inset-bottom)]"
+      >
+        <div className="grid grid-cols-5 h-16 items-center">
+          {mobilePrimaryItems.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              item.href === "/dashboard"
+                ? pathname === "/dashboard"
+                : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex flex-col items-center justify-center gap-1 py-1 rounded-lg transition-colors ${
+                  isActive
+                    ? "text-blue-600 dark:text-blue-400 font-medium"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span className="text-[11px] leading-none">{item.label}</span>
+              </Link>
+            );
+          })}
+
+          {/* More Bottom Sheet Trigger */}
+          <Sheet open={isMobileMoreOpen} onOpenChange={setIsMobileMoreOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu className="w-6 h-6" />
-              </Button>
+              <button
+                type="button"
+                className={`flex flex-col items-center justify-center gap-1 py-1 rounded-lg transition-colors ${
+                  isMoreActive
+                    ? "text-blue-600 dark:text-blue-400 font-medium"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                }`}
+              >
+                <MoreHorizontal className="w-5 h-5" />
+                <span className="text-[11px] leading-none">More</span>
+              </button>
             </SheetTrigger>
-            <SheetContent side="left" className="p-0 w-64">
-              <SheetTitle className="sr-only">Mobile Navigation Menu</SheetTitle>
-              <SheetDescription className="sr-only">
-                Main navigation menu for mobile devices
+            <SheetContent side="bottom" className="rounded-t-2xl px-4 pb-6 pt-4">
+              <SheetTitle className="text-base font-semibold mb-1">More</SheetTitle>
+              <SheetDescription className="text-xs text-slate-500 dark:text-slate-400 mb-4 truncate">
+                {userEmail || "FinTrack Account"}
               </SheetDescription>
-              <NavContent showProBanner={showProBanner} />
+              <div className="grid grid-cols-2 gap-2">
+                {mobileMoreItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname.startsWith(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setIsMobileMoreOpen(false)}
+                    >
+                      <Button
+                        variant={isActive ? "default" : "outline"}
+                        className="w-full justify-start h-11"
+                      >
+                        <Icon className="w-4 h-4 mr-2" />
+                        {item.label}
+                      </Button>
+                    </Link>
+                  );
+                })}
+              </div>
+              <Button
+                onClick={() => {
+                  setIsMobileMoreOpen(false);
+                  handleLogout();
+                }}
+                variant="destructive"
+                className="w-full mt-4 h-11"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Logout
+              </Button>
             </SheetContent>
           </Sheet>
         </div>
-      </div>
+      </nav>
     </>
   );
 }
